@@ -500,6 +500,7 @@ vec3 compute_visibility(const vec3& point, Object const* const* objects, const i
             return vec3(0);
         }
         ray.starting_position = light_hit.intersection_point;
+        // TODO: Add surface effects from thin film etc
 
         bool leaving_object = !light_hit.outside;
         if (leaving_object) {

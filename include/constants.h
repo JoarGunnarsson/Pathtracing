@@ -16,6 +16,8 @@ extern bool use_gamma_correction;
 extern int bvh_leaf_size;
 extern int bvh_n_axis_splits;
 
+extern int thin_film_iterations;
+
 extern bool enable_next_event_estimation;
 extern bool enable_anti_aliasing;
 

@@ -119,6 +119,11 @@ void load_settings(const std::string& file_path) {
         throw std::runtime_error("'bvh_n_axis_splits' must be 1 or greater.");
     }
 
+    load_one_setting(data, "thin_film_iterations", constants::thin_film_iterations);
+    if (constants::thin_film_iterations < 0) {
+        throw std::runtime_error("'thin_film_iterations' must be 0 or greater.");
+    }
+
     load_one_setting(data, "enable_next_event_estimation", constants::enable_next_event_estimation);
     load_one_setting(data, "enable_anti_aliasing", constants::enable_anti_aliasing);
 }
@@ -262,6 +267,16 @@ Medium const* load_medium(const json& data) {
     }
 }
 
+ThinFilmData* parse_film_data(const json& data, const SceneStore& store) {
+    require_field(data, "thickness_map");
+    require_field(data, "film_refractive_index");
+    // TODO: This should not be a pointer... Also it is not being cleaned up
+    ThinFilmData* film_data = new ThinFilmData;
+    film_data->thickness_map = store.valuemap1d_store.find(data["thickness_map"])->second;
+    film_data->film_refractive_index = static_cast<double>(data["film_refractive_index"]);
+    return film_data;
+}
+
 Material const* load_material(const json& data, const SceneStore& store) {
     MaterialData material_data;
 
@@ -274,10 +289,13 @@ Material const* load_material(const json& data, const SceneStore& store) {
         material_data.albedo_map = store.valuemap3d_store.find(albedo_map)->second;
     }
     if (parameters.contains("surface_refractive_index")) {
-        material_data.surface_refractive_index = (double) parameters["surface_refractive_index"];
+        material_data.surface_refractive_index = static_cast<double>(parameters["surface_refractive_index"]);
+    }
+    if (parameters.contains("film_refractive_index")) {
+        material_data.film_refractive_index = static_cast<double>(parameters["film_refractive_index"]);
     }
     if (parameters.contains("extinction_coefficient")) {
-        material_data.extinction_coefficient = (double) parameters["extinction_coefficient"];
+        material_data.extinction_coefficient = static_cast<double>(parameters["extinction_coefficient"]);
     }
     if (parameters.contains("emission_color_map")) {
         std::string emission_color_map = parameters["emission_color_map"];
@@ -290,7 +308,10 @@ Material const* load_material(const json& data, const SceneStore& store) {
         material_data.light_intensity_map = store.valuemap1d_store.find(light_intensity_map)->second;
     }
     if (parameters.contains("is_dielectric")) {
-        material_data.is_dielectric = (bool) parameters["is_dielectric"];
+        material_data.is_dielectric = static_cast<bool>(parameters["is_dielectric"]);
+    }
+    if (parameters.contains("thin_film")) {
+        material_data.thin_film_data = parse_film_data(parameters["thin_film"], store);
     }
     if (parameters.contains("roughness_map")) {
         std::string roughness_map = parameters["roughness_map"];
@@ -298,7 +319,7 @@ Material const* load_material(const json& data, const SceneStore& store) {
         material_data.roughness_map = store.valuemap1d_store.find(roughness_map)->second;
     }
     if (parameters.contains("is_light_source")) {
-        material_data.is_light_source = (bool) parameters["is_light_source"];
+        material_data.is_light_source = static_cast<bool>(parameters["is_light_source"]);
     }
     if (parameters.contains("internal_medium")) {
         std::string internal_medium = parameters["internal_medium"];

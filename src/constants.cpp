@@ -15,6 +15,8 @@ bool use_gamma_correction = true;
 int bvh_leaf_size = 4;
 int bvh_n_axis_splits = 16;
 
+int thin_film_iterations = 3;
+
 bool enable_next_event_estimation = true;
 bool enable_anti_aliasing = true;
 

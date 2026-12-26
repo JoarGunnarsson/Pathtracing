@@ -28,6 +28,7 @@ class ValueMap1D : public ValueMap {
     using ValueMap::ValueMap;
 
     double get(const double u, const double v) const;
+    double get_idx(const int u_idx, const int v_idx) const;
 };
 
 class ValueMap3D : public ValueMap {
@@ -35,6 +36,7 @@ class ValueMap3D : public ValueMap {
     using ValueMap::ValueMap;
 
     vec3 get(const double u, const double v) const;
+    vec3 get_idx(const int u_idx, const int v_idx) const;
 };
 
 ValueMap1D const* create_value_map_1D(const std::string& file_name);

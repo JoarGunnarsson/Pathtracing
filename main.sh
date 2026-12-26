@@ -2,7 +2,7 @@
 set -e
 
 PROJECT_DIR="$( cd -- "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
-cd $PROJECT_DIR
+cd "$PROJECT_DIR"
 
 if test ! -d "venv" ; then
     echo "Virtual environment could not be found. Run 'setup_venv.sh' to set up the project environment first.";
@@ -64,6 +64,6 @@ fi
 
 echo "Rendering scene '$SCENE_DIR'. The result can be found in images/$IMAGE_NAME"
 
-./pathtracer $SCENE_DIR
-./denoiser $SCENE_DIR
-python python_utils/to_png.py --name $IMAGE_NAME --scene_directory $SCENE_DIR
+./pathtracer "$SCENE_DIR"
+./denoiser "$SCENE_DIR"
+python python_utils/to_png.py --name "$IMAGE_NAME" --scene_directory "$SCENE_DIR"

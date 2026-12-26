@@ -4,15 +4,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scipy.fft as fft
 import scipy.integrate as integrate
+from utils import PROJECT_PATH
 
-
-IRRADIANCE_MAP_FILE_PATH = "../maps/irr.dat"
+IRRADIANCE_MAP_FILE_PATH = PROJECT_PATH / "maps/irr.dat"
+CIE_DATA_FILE_PATH = PROJECT_PATH / "python_utils/CIE_xyz_1931_2deg.csv"
 
 
 def get_CIE():
     wavelengths = []
     s_x, s_y, s_z = [], [], []
-    with open("CIE_xyz_1931_2deg.csv") as f:
+    with open(CIE_DATA_FILE_PATH) as f:
         reader = csv.reader(f)
         for row in reader:
             wavelengths.append(int(row[0]))

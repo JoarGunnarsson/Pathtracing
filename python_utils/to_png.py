@@ -4,8 +4,8 @@ import pathlib
 
 import matplotlib.pyplot as plt
 import numpy as np
+from utils import PROJECT_PATH
 
-PROJECT_PATH = pathlib.Path(__file__).parent.parent
 IMAGES_FILE_PATH = PROJECT_PATH / "images"
 TMP_FILES_PATH = PROJECT_PATH / "temp"
 

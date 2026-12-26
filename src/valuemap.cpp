@@ -41,6 +41,15 @@ double ValueMap1D::get(const double u, const double v) const {
     return data[index];
 }
 
+double ValueMap1D::get_idx(const int u_idx, const int v_idx) const {
+    size_t start_index = static_cast<size_t>(v_idx) * static_cast<size_t>(width) + static_cast<size_t>(u_idx);
+    size_t max_size = static_cast<size_t>(width) * static_cast<size_t>(height);
+    if (start_index > max_size) {
+        throw std::runtime_error("Index out of range");
+    }
+    return data[start_index];
+}
+
 vec3 ValueMap3D::get(const double u, const double v) const {
     if (std::isnan(u) || std::isnan(v)) {
         return vec3(0, 0, 0);
@@ -48,6 +57,21 @@ vec3 ValueMap3D::get(const double u, const double v) const {
     size_t u_idx = static_cast<size_t>(static_cast<double>(width) * pos_fmod(u, 1.0));
     size_t v_idx = static_cast<size_t>(static_cast<double>(height) * pos_fmod(1 - v, 1.0));
     size_t start_index = 3 * (v_idx * static_cast<size_t>(width) + u_idx);
+    return vec3(data[start_index], data[start_index + 1], data[start_index + 2]);
+}
+
+vec3 ValueMap3D::get_idx(const int u_idx, const int v_idx) const {
+    size_t start_index = 3 * (static_cast<size_t>(v_idx) * static_cast<size_t>(width) + static_cast<size_t>(u_idx));
+    size_t max_size = 3 * static_cast<size_t>(width) * static_cast<size_t>(height);
+
+    if (u_idx > width) {
+        throw std::runtime_error("u_idx cannot be larger than width!");
+    }
+
+    if (start_index + 2 > max_size) {
+        throw std::runtime_error("Index out of range");
+    }
+
     return vec3(data[start_index], data[start_index + 1], data[start_index + 2]);
 }
 

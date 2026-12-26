@@ -1,0 +1,268 @@
+{
+    "valuemaps": [
+        {
+            "name": "thin_film_thickness",
+            "type": "ValueMap1D", "parameters": {
+                "data": [700]
+            }
+        },
+        {
+            "name": "red",
+            "type": "ValueMap3D", "parameters":{
+                "data": [0.8, 0, 0]
+            }
+        },
+        {
+            "name": "green",
+            "type": "ValueMap3D", "parameters":{
+                "data": [0, 0.6, 0]
+            }
+        },
+        {
+            "name": "blue",
+            "type": "ValueMap3D", "parameters":{
+                "data": [0, 0, 0.8]
+            }
+        },
+        {
+            "name": "cyan",
+            "type": "ValueMap3D", "parameters":{
+                "data": [0, 0.6, 0.8]
+            }
+        },
+        {
+            "name": "turqoise",
+            "type": "ValueMap3D", "parameters":{
+                "data": [0.3608, 0.7056, 0.7088]
+            }
+        },
+        {
+            "name": "pink",
+            "type": "ValueMap3D", "parameters":{
+                "data": [0.7404, 0.364 , 0.6592]
+            }
+        },
+        {
+            "name": "gold",
+            "type": "ValueMap3D", "parameters":{
+                "data": [1.0, 0.84, 0.05]
+            }
+        },
+        {
+            "name": "white",
+            "type": "ValueMap3D", "parameters":{
+                "data": [1, 1, 1]
+            }
+        },
+        {
+            "name": "gold_roughness",
+            "type": "ValueMap1D", "parameters":{
+                "data": [0.2]
+            }
+        },
+        {
+            "name": "glass_roughness",
+            "type": "ValueMap1D", "parameters":{
+                "data": [0.15]
+            }
+        },
+        {
+            "name": "light_strength",
+            "type": "ValueMap1D", "parameters":{
+                "data": [20]
+            }
+        }
+    ],
+    "media": [
+        {
+            "name": "air_medium",
+            "type": "Medium", "subtype": "BeersLawMedium", "parameters":{
+                "scattering_albedo": [0, 0, 0],
+                "absorption_albedo": [0, 0, 0],
+                "emission_coefficient": [0, 0, 0],
+                "refractive_index": 1.0
+            }
+        },
+        {
+            "name": "glass_medium",
+            "type": "Medium", "subtype": "BeersLawMedium", "parameters":{
+                "scattering_albedo": [0, 0, 0],
+                "absorption_albedo": [0, 0, 0],
+                "emission_coefficient": [0, 0, 0],
+                "refractive_index": 1.5
+            }
+        }
+    ],
+    "materials": [
+        {
+            "name": "red_diffuse_material",
+            "type": "Material", "subtype": "Diffuse", "parameters": {
+                "albedo_map": "red"
+            }
+        },
+        {
+            "name": "green_diffuse_material",
+            "type": "Material", "subtype": "Diffuse", "parameters": {
+                "albedo_map": "green"
+            }
+        },
+        {
+            "name": "thin_film_material",
+            "type": "Material", "subtype": "Transparent", "parameters": {
+                "albedo_map": "white",
+                "thin_film": {
+                    "thickness_map": "thin_film_thickness",
+                    "film_refractive_index": 1.4
+                }
+            }
+        },
+        {
+            "name": "white_diffuse_material",
+            "type": "Material", "subtype": "Diffuse", "parameters": {
+                "albedo_map": "white"
+            }
+        },
+        {
+            "name": "light_source_material",
+            "type": "Material", "subtype": "Diffuse", "parameters": {
+                "albedo_map": "white",
+                "emission_color_map": "white",
+                "light_intensity_map": "light_strength",
+                "is_light_source": true
+            }
+        }
+    ],
+    "objects": [
+        {
+            "name": "floor",
+            "type": "Object", "subtype": "Rectangle", "parameters": {
+                "position":[0, 0, 0],
+                "v1": [1, 0, 0],
+                "v2": [0, 0, -1],
+                "L1": 2.2,
+                "L2": 4,
+                "material": "white_diffuse_material"
+            }
+        },
+        {
+            "name": "front_wall",
+            "type": "Object", "subtype": "Rectangle", "parameters": {
+                "position":[0, 1, -2],
+                "v1": [1, 0, 0],
+                "v2": [0, 1, 0],
+                "L1": 2.2,
+                "L2": 2,
+                "material": "white_diffuse_material"
+            }
+        },
+        {
+            "name": "left_wall",
+            "type": "Object", "subtype": "Rectangle", "parameters": {
+                "position":[-1.1, 1, 0],
+                "v1": [0, 0, -1],
+                "v2": [0, 1, 0],
+                "L1": 4,
+                "L2": 2,
+                "material": "red_diffuse_material"
+            }
+        },
+        {
+            "name": "right_wall",
+            "type": "Object", "subtype": "Rectangle", "parameters": {
+                "position":[1.1, 1, 0],
+                "v1": [0, 0, 1],
+                "v2": [0, 1, 0],
+                "L1": 4,
+                "L2": 2,
+                "material": "green_diffuse_material"
+            }
+        },
+        {
+            "name": "back_wall",
+            "type": "Object", "subtype": "Rectangle", "parameters": {
+                "position":[0, 1, 2],
+                "v1": [1, 0, 0],
+                "v2": [0, -1, 0],
+                "L1": 2.2,
+                "L2": 2,
+                "material": "white_diffuse_material"
+            }
+        },
+        {
+            "name": "roof",
+            "type": "Object", "subtype": "Rectangle", "parameters": {
+                "position":[0, 2, 0],
+                "v1": [1, 0, 0],
+                "v2": [0, 0, 1],
+                "L1": 2.2,
+                "L2": 4,
+                "material": "white_diffuse_material"
+            }
+        },
+        {
+            "name": "top_ball",
+            "type": "Object", "subtype": "Sphere", "parameters": {
+                "material": "thin_film_material",
+                "position": [0, 1.8, -1],
+                "radius": 0.1
+            }
+        },
+        {
+            "name": "top_right_ball",
+            "type": "Object", "subtype": "Sphere", "parameters": {
+                "material": "thin_film_material",
+                "position": [0.5, 1.5, -1],
+                "radius": 0.25
+            }
+        },
+        {
+            "name": "large_ball",
+            "type": "Object", "subtype": "Sphere", "parameters": {
+                "material": "thin_film_material",
+                "position": [-0.35, 1, -1.3],
+                "radius": 0.5
+            }
+        },
+        {
+            "name": "smaller_left_ball",
+            "type": "Object", "subtype": "Sphere", "parameters": {
+                "material": "thin_film_material",
+                "position": [-0.6, 0.8, -0.4],
+                "radius": 0.25
+            }
+        },
+        {
+            "name": "smaller_right_ball",
+            "type": "Object", "subtype": "Sphere", "parameters": {
+                "material": "thin_film_material",
+                "position": [0.4, 0.6, -0.5],
+                "radius": 0.35
+
+            }
+        },
+        {
+            "name": "light_source",
+            "type": "Object", "subtype": "Rectangle", "parameters": {
+                "position": [0, 1.9999, -1],
+                "v1": [1, 0, 0],
+                "v2": [0, 0, 1],
+                "L1": 0.4,
+                "L2": 0.4,
+                "material": "light_source_material"
+            }
+        }
+    ],
+    "background_medium": "air_medium",
+    "background_color": [0.0, 0.0, 0.0],
+
+    "camera": {
+        "camera_position": [0, 0.9, 1.9],
+        "orientation": {
+            "X": 90,
+            "Y": 0,
+            "Z": 0
+        },
+        "camera_width" : 0.036,
+        "focal_length": 0.036
+    }
+}

@@ -124,6 +124,21 @@ class vec3 {
     inline double mean() const {
         return (e[0] + e[1] + e[2]) / 3.0;
     }
+
+    inline bool check_nan() const {
+        for (int i = 0; i < 3; i++) {
+            if (isnan(e[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    inline void clamp_negative() {
+        for (int i = 0; i < 3; i++) {
+            e[i] = std::max(e[i], 0.0);
+        }
+    }
 };
 
 inline vec3 operator*(double value, const vec3& v) {
@@ -167,6 +182,7 @@ inline int argmax(const vec3& v) {
 inline vec3 permute(const vec3& v, const int idx1, const int idx2, const int idx3) {
     return vec3(v[idx1], v[idx2], v[idx3]);
 }
+
 void display_vector(const vec3& v);
 
 #endif
