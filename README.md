@@ -10,12 +10,12 @@ Multiple kinds of primitives such as spheres, planes, rectangles, and triangles 
 
 ### Materials
 
-This project includes multiple different material models, including but not limited to diffuse materials, reflective materials, transparent materials, and microfacet materials. Some media are also implemented, allowing the modelling of homogenous scattering media such as clouds, as well as clear media like coloured glass. UV mapping is also supported, allowing the use of complex textures for albedo, roughness, as well as light emission colour & strength.
+This project includes multiple different material models, including but not limited to diffuse materials, reflective materials, transparent materials, and microfacet materials. Some media are also implemented, allowing the modelling of homogenous scattering media such as clouds, as well as clear media like coloured glass. Specular materials can also have a thin film coating, resulting in thin-film interference. UV mapping is also supported, allowing the use of complex textures for albedo, roughness, as well as light emission colour & strength.
 
 
 ### Denoising
 
-In order to reduce the noise level of the resulting image, two different denoising algorithms with configurable parameters are available: À-trous wavelet denoising, as well as median filtering.The former is more suitable for gaussian noise, while the latter is better at reducing fireflies. Both methods introduce bias in the final image.
+In order to reduce the noise level of the resulting image, two different denoising algorithms with configurable parameters are available: À-trous wavelet denoising, as well as median filtering. The former is more suitable for gaussian noise, while the latter is better at reducing fireflies. Both methods introduce bias in the final image.
 
 
 ### Example scenes
@@ -36,6 +36,8 @@ The directory `scenes/example/` defines a simple scene, showcasing some differen
 |             Example 1              |             Example 2              |
 | ![Example 3](images/Example3.png) | ![Example 4](images/Example4.png) |
 |             Example 3              |             Example 4              |
+| ![Example 5](images/thin_film_bubbles.png) | |
+|             Example 5              |
 
 
 ## Usage
