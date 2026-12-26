@@ -46,7 +46,8 @@ struct ThinFilmData {
 struct MaterialData {
     bool is_light_source = false;
     bool is_dielectric = true;
-    ThinFilmData* thin_film_data = nullptr;
+    bool has_thin_film = false;
+    ThinFilmData thin_film_data;
     double film_refractive_index = 1.0;
     double surface_refractive_index = 1.0;
     double extinction_coefficient = 2.0;
@@ -63,7 +64,8 @@ class Material {
   public:
     bool is_light_source;
     bool is_dielectric;
-    ThinFilmData* thin_film_data;
+    bool has_thin_film;
+    ThinFilmData thin_film_data;
     double surface_refractive_index;
     double extinction_coefficient;
     double attenuation_coefficient;

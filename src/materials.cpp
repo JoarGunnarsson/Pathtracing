@@ -52,7 +52,10 @@ Material::Material(MaterialData data) {
         extinction_coefficient = data.extinction_coefficient;
     }
 
-    thin_film_data = data.thin_film_data;
+    has_thin_film = data.has_thin_film;
+    if (data.has_thin_film) {
+        thin_film_data = data.thin_film_data;
+    }
 
     roughness_map = data.roughness_map;
 
@@ -149,15 +152,15 @@ inline vec3 Material::evaluate_sensitivity(vec3 OPD, vec3 shift) const {
 
 vec3 Material::Reflectance(const double cos_incident, const double n1, const double k1, const double n2,
                            const double k2, const double u, const double v) const {
-    if (!thin_film_data) {
+    if (!this->has_thin_film) {
         return vec3(fresnel_multiplier(cos_incident, n1, k1, n2, k2, is_dielectric));
     }
 
     // TODO: This is for dielectric (can be M_PI for dielectrics as well tough...), should support conductors
     double phi_2 = 0.0;
-    double thickness_nm = thin_film_data->thickness_map->get(u, v);
+    double thickness_nm = thin_film_data.thickness_map->get(u, v);
 
-    double film_refractive_index = thin_film_data->film_refractive_index;
+    double film_refractive_index = thin_film_data.film_refractive_index;
     double cos_transmitted_squared = 1 - pow(n1, 2) / pow(film_refractive_index, 2) * (1 - pow(cos_incident, 2));
     if (cos_transmitted_squared < 0) {
         return vec3(1);

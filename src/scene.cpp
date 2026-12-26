@@ -267,13 +267,12 @@ Medium const* load_medium(const json& data) {
     }
 }
 
-ThinFilmData* parse_film_data(const json& data, const SceneStore& store) {
+ThinFilmData parse_film_data(const json& data, const SceneStore& store) {
     require_field(data, "thickness_map");
     require_field(data, "film_refractive_index");
-    // TODO: This should not be a pointer... Also it is not being cleaned up
-    ThinFilmData* film_data = new ThinFilmData;
-    film_data->thickness_map = store.valuemap1d_store.find(data["thickness_map"])->second;
-    film_data->film_refractive_index = static_cast<double>(data["film_refractive_index"]);
+    ThinFilmData film_data;
+    film_data.thickness_map = store.valuemap1d_store.find(data["thickness_map"])->second;
+    film_data.film_refractive_index = static_cast<double>(data["film_refractive_index"]);
     return film_data;
 }
 
@@ -311,6 +310,7 @@ Material const* load_material(const json& data, const SceneStore& store) {
         material_data.is_dielectric = static_cast<bool>(parameters["is_dielectric"]);
     }
     if (parameters.contains("thin_film")) {
+        material_data.has_thin_film = true;
         material_data.thin_film_data = parse_film_data(parameters["thin_film"], store);
     }
     if (parameters.contains("roughness_map")) {
