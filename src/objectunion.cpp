@@ -431,7 +431,7 @@ ObjectUnion* load_object_model(std::string file_name, Material const* material, 
     vec3* vertex_normal_array = new vec3[nums.num_vertex_normals];
 
     populate_vertex_arrays(file_name, vertex_array, vertex_UV_array, vertex_normal_array);
-    if (transform.move_object) {
+    if (transform.move_object || transform.scale_object || transform.rotate_object) {
         change_vectors(transform, vertex_array, nums.num_vertices);
     }
 
