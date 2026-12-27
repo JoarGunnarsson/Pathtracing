@@ -83,6 +83,7 @@ class Material {
     virtual ~Material() {}
 
     virtual bool allow_direct_light(const double u, const double v) const;
+    virtual void get_refractive_indices(const bool outside, double& n1, double& k1, double& n2, double& k2) const;
     virtual vec3 eval(const Hit& hit, const vec3& outgoing_vector, const double u, const double v) const;
     virtual BrdfData sample(const Hit& hit, const double u, const double v) const;
     virtual double brdf_pdf(const vec3& outgoing_vector, const vec3& incident_vector, const vec3& normal_vector,
@@ -120,6 +121,7 @@ class TransparentMaterial : public Material {
     using Material::Material;
 
     bool allow_direct_light(const double u, const double v) const override;
+    void get_refractive_indices(const bool outside, double& n1, double& k1, double& n2, double& k2) const override;
     vec3 eval(const Hit& hit, const vec3& outgoing_vector, const double u, const double v) const override;
     BrdfData sample(const Hit& hit, const double u, const double v) const override;
 };
@@ -143,6 +145,7 @@ class MicrofacetMaterial : public Material {
 class GlossyMaterial : public MicrofacetMaterial {
   public:
     using MicrofacetMaterial::MicrofacetMaterial;
+    void get_refractive_indices(const bool outside, double& n1, double& k1, double& n2, double& k2) const override;
     vec3 eval(const Hit& hit, const vec3& outgoing_vector, const double u, const double v) const override;
     vec3 sample_outgoing(const vec3& incident_vector, const vec3& normal_vector, const double u, const double v) const;
     BrdfData sample(const Hit& hit, const double u, const double v) const override;
@@ -154,6 +157,7 @@ class MetallicMicrofacetMaterial : public MicrofacetMaterial {
   public:
     MetallicMicrofacetMaterial(MaterialData data);
 
+    void get_refractive_indices(const bool outside, double& n1, double& k1, double& n2, double& k2) const override;
     vec3 eval(const Hit& hit, const vec3& outgoing_vector, const double u, const double v) const override;
     vec3 sample_outgoing(const vec3& incident_vector, const vec3& normal_vector, const double u, const double v) const;
     BrdfData sample(const Hit& hit, const double u, const double v) const override;
@@ -172,6 +176,8 @@ class TransparentMicrofacetMaterial : public MicrofacetMaterial {
   public:
     using MicrofacetMaterial::MicrofacetMaterial;
 
+    bool allow_direct_light(const double u, const double v) const override;
+    void get_refractive_indices(const bool outside, double& n1, double& k1, double& n2, double& k2) const override;
     vec3 eval(const Hit& hit, const vec3& outgoing_vector, const double u, const double v) const override;
     vec3 sample_outgoing(vec3& half_vector, vec3& weighting, const vec3& incident_vector, const vec3& normal_vector,
                          const bool outside, const double u, const double v) const;

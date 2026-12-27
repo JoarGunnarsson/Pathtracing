@@ -17,6 +17,15 @@ void transparent_fresnel_irradiance(vec3& result, bool& is_reflected, const vec3
     }
 }
 
+BrdfData sample_transparent_ray(const Hit& hit, const double, const double) {
+    BrdfData data;
+    data.type = ReflectionType::TRANSMITTED;
+    data.outgoing_vector = hit.incident_vector;
+    data.brdf_over_pdf = colors::WHITE;
+    data.pdf = 0; // Cannot sample a dirac distribution, so we set it to 0.
+    return data;
+}
+
 Material::Material(MaterialData data) {
     if (!data.albedo_map) {
         data.albedo_map = new ValueMap3D(colors::BLACK);
@@ -65,15 +74,6 @@ Material::Material(MaterialData data) {
     transparency_map = data.transparency_map;
 }
 
-BrdfData sample_transparent_ray(const Hit& hit, const double, const double) {
-    BrdfData data;
-    data.type = ReflectionType::TRANSMITTED;
-    data.outgoing_vector = hit.incident_vector;
-    data.brdf_over_pdf = colors::WHITE;
-    data.pdf = 0; // Cannot sample a dirac distribution, so we set it to 0.
-    return data;
-}
-
 // TODO: This is a bad name.
 bool Material::allow_direct_light(const double u, const double v) const {
     if (sample_transparency_map(u, v)) {
@@ -82,9 +82,14 @@ bool Material::allow_direct_light(const double u, const double v) const {
     return false;
 }
 
+void Material::get_refractive_indices(const bool, double& n1, double& k1, double& n2, double& k2) const {
+    n1 = 0, k1 = 0, n2 = 0, k2 = 0;
+}
+
 vec3 Material::eval(const Hit&, const vec3&, const double, const double) const {
     return vec3(0);
 }
+
 BrdfData Material::sample(const Hit&, const double, const double) const {
     return BrdfData();
 }
@@ -156,8 +161,18 @@ vec3 Material::Reflectance(const double cos_incident, const double n1, const dou
         return vec3(fresnel_multiplier(cos_incident, n1, k1, n2, k2, is_dielectric));
     }
 
-    // TODO: This is for dielectric (can be M_PI for dielectrics as well tough...), should support conductors
-    double phi_2 = 0.0;
+    // TODO: Does this need to be changed for conductors?
+    // The summation starts with the first inter-reflection, so we use phi_21 not phi_12.
+    double phi_21 = 0.0, phi_23 = 0.0;
+    if (thin_film_data.film_refractive_index < 1) {
+        phi_21 = M_PI;
+    }
+
+    if (thin_film_data.film_refractive_index < n2) {
+        phi_23 = M_PI;
+    }
+
+    double phi_2 = phi_21 + phi_23;
     double thickness_nm = thin_film_data.thickness_map->get(u, v);
 
     double film_refractive_index = thin_film_data.film_refractive_index;
@@ -232,7 +247,6 @@ double ReflectiveMaterial::brdf_pdf(const vec3&, const vec3&, const vec3&, const
     return 0;
 }
 
-// TODO: This can be defined for transparentmicrofacet material as well, if roughnessmap is null
 bool TransparentMaterial::allow_direct_light(const double u, const double v) const {
     if (sample_transparency_map(u, v)) {
         return true;
@@ -240,6 +254,19 @@ bool TransparentMaterial::allow_direct_light(const double u, const double v) con
     double n1 = internal_medium ? internal_medium->refractive_index : 1.0;
     double n2 = external_medium ? external_medium->refractive_index : 1.0;
     return n1 == n2;
+}
+
+void TransparentMaterial::get_refractive_indices(const bool outside, double& n1, double& k1, double& n2,
+                                                 double& k2) const {
+    k1 = 0, k2 = 0;
+    if (outside) {
+        n1 = this->external_medium ? this->external_medium->refractive_index : 1.0;
+        n2 = this->internal_medium ? this->internal_medium->refractive_index : 1.0;
+    }
+    else {
+        n1 = this->internal_medium ? this->internal_medium->refractive_index : 1.0;
+        n2 = this->external_medium ? this->external_medium->refractive_index : 1.0;
+    }
 }
 
 vec3 TransparentMaterial::eval(const Hit&, const vec3&, const double, const double) const {
@@ -250,15 +277,8 @@ BrdfData TransparentMaterial::sample(const Hit& hit, const double u, const doubl
     if (sample_transparency_map(u, v)) {
         return sample_transparent_ray(hit, u, v);
     }
-    double n1, n2;
-    if (hit.outside) {
-        n1 = external_medium ? external_medium->refractive_index : 1.0;
-        n2 = internal_medium ? internal_medium->refractive_index : 1.0;
-    }
-    else {
-        n1 = internal_medium ? internal_medium->refractive_index : 1.0;
-        n2 = external_medium ? external_medium->refractive_index : 1.0;
-    }
+    double n1, k1, n2, k2;
+    this->get_refractive_indices(hit.outside, n1, k1, n2, k2);
 
     vec3 transmitted_vector = refract_vector(hit.incident_vector, -hit.normal_vector, n1 / n2);
 
@@ -354,6 +374,18 @@ double MicrofacetMaterial::specular_pdf(const vec3& outgoing_vector, const vec3&
     return std::max(half_vector_pdf / (4.0 * dot_vectors(outgoing_vector, half_vector)), 0.0);
 }
 
+void GlossyMaterial::get_refractive_indices(const bool outside, double& n1, double& k1, double& n2, double& k2) const {
+    k1 = 0, k2 = 0;
+    if (outside) {
+        n1 = this->external_medium ? this->external_medium->refractive_index : 1.0;
+        n2 = surface_refractive_index;
+    }
+    else {
+        n1 = this->internal_medium ? this->internal_medium->refractive_index : 1.0;
+        n2 = surface_refractive_index;
+    }
+}
+
 vec3 GlossyMaterial::eval(const Hit& hit, const vec3& outgoing_vector, const double u, const double v) const {
     if (sample_transparency_map(u, v)) {
         return colors::BLACK;
@@ -361,15 +393,8 @@ vec3 GlossyMaterial::eval(const Hit& hit, const vec3& outgoing_vector, const dou
 
     vec3 half_vector = normalize_vector(outgoing_vector - hit.incident_vector);
 
-    double n1, n2;
-    if (hit.outside) {
-        n1 = external_medium ? external_medium->refractive_index : 1.0;
-        n2 = surface_refractive_index;
-    }
-    else {
-        n1 = internal_medium ? internal_medium->refractive_index : 1.0;
-        n2 = surface_refractive_index;
-    }
+    double n1, k1, n2, k2;
+    this->get_refractive_indices(hit.outside, n1, k1, n2, k2);
 
     double i_dot_h = -dot_vectors(hit.incident_vector, half_vector);
 
@@ -431,14 +456,10 @@ static MaterialData ensure_metallic(MaterialData data) {
 
 MetallicMicrofacetMaterial::MetallicMicrofacetMaterial(MaterialData data) : MicrofacetMaterial(ensure_metallic(data)) {}
 
-vec3 MetallicMicrofacetMaterial::eval(const Hit& hit, const vec3& outgoing_vector, const double u,
-                                      const double v) const {
-    // compute fresnel glossy is kind of redundan. New method that returns refractive indices etc.
-    vec3 half_vector = normalize_vector(outgoing_vector - hit.incident_vector);
-
+void MetallicMicrofacetMaterial::get_refractive_indices(const bool outside, double& n1, double& k1, double& n2,
+                                                        double& k2) const {
     // All transparent materials have to be dielectric.
-    double n1, k1, n2, k2;
-    if (hit.outside) {
+    if (outside) {
         n1 = external_medium ? external_medium->refractive_index : 1.0;
         k1 = 0;
         n2 = surface_refractive_index;
@@ -450,6 +471,15 @@ vec3 MetallicMicrofacetMaterial::eval(const Hit& hit, const vec3& outgoing_vecto
         n2 = external_medium ? external_medium->refractive_index : 1.0;
         k2 = 0;
     }
+}
+
+vec3 MetallicMicrofacetMaterial::eval(const Hit& hit, const vec3& outgoing_vector, const double u,
+                                      const double v) const {
+    // compute fresnel glossy is kind of redundan. New method that returns refractive indices etc.
+    vec3 half_vector = normalize_vector(outgoing_vector - hit.incident_vector);
+
+    double n1, k1, n2, k2;
+    this->get_refractive_indices(hit.outside, n1, k1, n2, k2);
 
     double i_dot_h = -dot_vectors(hit.incident_vector, half_vector);
 
@@ -508,6 +538,33 @@ vec3 ReflectiveMicrofacetMaterial::eval(const Hit& hit, const vec3& outgoing_vec
     return specular;
 }
 
+bool TransparentMicrofacetMaterial::allow_direct_light(const double u, const double v) const {
+    if (sample_transparency_map(u, v)) {
+        return true;
+    }
+
+    if (this->get_alpha(u, v) > constants::EPSILON) {
+        return false;
+    }
+
+    double n1 = internal_medium ? internal_medium->refractive_index : 1.0;
+    double n2 = external_medium ? external_medium->refractive_index : 1.0;
+    return n1 == n2;
+}
+
+void TransparentMicrofacetMaterial::get_refractive_indices(const bool outside, double& n1, double& k1, double& n2,
+                                                           double& k2) const {
+    k1 = 0, k2 = 0;
+    if (outside) {
+        n1 = this->external_medium ? this->external_medium->refractive_index : 1.0;
+        n2 = this->internal_medium ? this->internal_medium->refractive_index : 1.0;
+    }
+    else {
+        n1 = this->internal_medium ? this->internal_medium->refractive_index : 1.0;
+        n2 = this->external_medium ? this->external_medium->refractive_index : 1.0;
+    }
+}
+
 vec3 TransparentMicrofacetMaterial::eval(const Hit&, const vec3&, const double, const double) const {
     return vec3(0.0);
 };
@@ -515,15 +572,8 @@ vec3 TransparentMicrofacetMaterial::eval(const Hit&, const vec3&, const double, 
 vec3 TransparentMicrofacetMaterial::sample_outgoing(vec3& half_vector, vec3& weighting, const vec3& incident_vector,
                                                     const vec3& normal_vector, const bool outside, const double u,
                                                     const double v) const {
-    double n1, n2;
-    if (outside) {
-        n1 = external_medium ? external_medium->refractive_index : 1.0;
-        n2 = internal_medium ? internal_medium->refractive_index : 1.0;
-    }
-    else {
-        n1 = internal_medium ? internal_medium->refractive_index : 1.0;
-        n2 = external_medium ? external_medium->refractive_index : 1.0;
-    }
+    double n1, k1, n2, k2;
+    this->get_refractive_indices(outside, n1, k1, n2, k2);
 
     half_vector = sample_half_vector(normal_vector, get_alpha(u, v));
 

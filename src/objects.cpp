@@ -33,6 +33,16 @@ bool Object::allow_direct_light(const vec3& intersection_point, const int) const
     return material->allow_direct_light(UV[0], UV[1]);
 }
 
+vec3 Object::surface_reflectance(const Hit& hit) const {
+    vec3 UV = this->get_UV(hit.intersection_point);
+    Material const* material = this->get_material(hit.primitive_ID);
+    double n1, k1, n2, k2;
+    material->get_refractive_indices(hit.outside, n1, k1, n2, k2);
+
+    double cos_incident = -dot_vectors(hit.incident_vector, hit.normal_vector);
+    return vec3(1.0) - material->Reflectance(cos_incident, n1, k1, n2, k2, UV[0], UV[1]);
+}
+
 vec3 Object::eval(const Hit& hit, const vec3& outgoing_vector) const {
     vec3 UV = get_UV(hit.intersection_point);
     return material->eval(hit, outgoing_vector, UV[0], UV[1]);
@@ -500,7 +510,8 @@ vec3 compute_visibility(const vec3& point, Object const* const* objects, const i
             return vec3(0);
         }
         ray.starting_position = light_hit.intersection_point;
-        // TODO: Add surface effects from thin film etc
+
+        transmittance *= objects[light_hit.intersected_object_index]->surface_reflectance(light_hit);
 
         bool leaving_object = !light_hit.outside;
         if (leaving_object) {
@@ -571,7 +582,6 @@ vec3 sample_light(const Hit& hit, Object const* const* objects, const int number
             return L;
         }
         double cosine = std::max(dot_vectors(hit.normal_vector, sampled_direction), 0.0);
-        // TODO: used to be abs here, but I did not like that - but test!
 
         L = weight * brdf * cosine * emittance * transmittance / light_pdf;
     }

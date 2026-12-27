@@ -3,7 +3,7 @@
         {
             "name": "thin_film_thickness",
             "type": "ValueMap1D", "parameters": {
-                "data": [700]
+                "file": "./maps/soap_bubble_thickness.map"
             }
         },
         {
@@ -89,7 +89,7 @@
                 "scattering_albedo": [0, 0, 0],
                 "absorption_albedo": [0, 0, 0],
                 "emission_coefficient": [0, 0, 0],
-                "refractive_index": 1.5
+                "refractive_index": 1.33
             }
         }
     ],
@@ -109,10 +109,9 @@
         {
             "name": "thin_film_material",
             "type": "Material", "subtype": "Transparent", "parameters": {
-                "albedo_map": "white",
                 "thin_film": {
                     "thickness_map": "thin_film_thickness",
-                    "film_refractive_index": 1.4
+                    "film_refractive_index": 1.33
                 }
             }
         },
